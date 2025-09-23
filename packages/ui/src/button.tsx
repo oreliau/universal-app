@@ -1,10 +1,12 @@
 import * as React from "react";
 import {
-  StyleSheet,
   GestureResponderEvent,
   Text,
   Pressable,
+  Platform,
+  Dimensions,
 } from "react-native";
+import styled from "styled-components/native";
 import { useSpring, animated } from "@react-spring/native";
 
 export interface ButtonProps {
@@ -12,8 +14,65 @@ export interface ButtonProps {
   onClick?: (event: GestureResponderEvent) => void;
 }
 
+interface StyledPressableProps {
+  isHovered?: boolean;
+  isFocused?: boolean;
+  screenWidth: number;
+}
+
+// Hook to get screen width and listen for changes
+const useScreenWidth = () => {
+  const [screenWidth, setScreenWidth] = React.useState(
+    Dimensions.get("window").width
+  );
+
+  React.useEffect(() => {
+    const subscription = Dimensions.addEventListener("change", ({ window }) => {
+      setScreenWidth(window.width);
+    });
+
+    return () => subscription?.remove();
+  }, []);
+
+  return screenWidth;
+};
+
+const StyledPressable = styled.Pressable<StyledPressableProps>`
+  max-width: ${({ screenWidth }) => {
+    if (screenWidth <= 480) return "120px";
+    if (screenWidth <= 768) return "150px";
+    return "200px";
+  }};
+  text-align: center;
+  border-radius: 10px;
+  padding: ${({ screenWidth }) => {
+    if (screenWidth <= 480) return "10px 15px";
+    if (screenWidth <= 768) return "12px 20px";
+    return "14px 30px";
+  }};
+  font-size: ${({ screenWidth }) => {
+    if (screenWidth <= 480) return "13px";
+    if (screenWidth <= 768) return "14px";
+    return "15px";
+  }};
+  background-color: ${({ isHovered, isFocused }) => {
+    if (isFocused) return "#af1dd8ff";
+    if (isHovered) return "#25eb49ff";
+    return "#edb42fff";
+  }};
+  outline: ${({ isFocused }) => (isFocused ? "2px solid #f64b3bff" : "none")};
+  outline-offset: ${({ isFocused }) => (isFocused ? "2px" : "0")};
+`;
+
+const StyledText = styled.Text`
+  color: white;
+`;
+
 export function Button({ text, onClick }: ButtonProps) {
   const [pressed, setPressed] = React.useState(false);
+  const [hovered, setHovered] = React.useState(false);
+  const [focused, setFocused] = React.useState(false);
+  const screenWidth = useScreenWidth();
 
   const springProps = useSpring({
     scale: pressed ? 0.95 : 1,
@@ -22,31 +81,25 @@ export function Button({ text, onClick }: ButtonProps) {
 
   return (
     <animated.View style={{ transform: [{ scale: springProps.scale }] }}>
-      <Pressable
-        style={styles.button}
+      <StyledPressable
+        screenWidth={screenWidth}
+        isHovered={hovered}
+        isFocused={focused}
         onPress={onClick}
         onPressIn={() => setPressed(true)}
         onPressOut={() => setPressed(false)}
+        {...(Platform.OS === "web"
+          ? {
+              onMouseOver: () => setHovered(true),
+              onMouseOut: () => setHovered(false),
+              onFocus: () => setFocused(true),
+              onBlur: () => setFocused(false),
+              tabIndex: 0,
+            }
+          : {})}
       >
-        <Text style={styles.text}>{text}</Text>
-      </Pressable>
+        <StyledText>{text}</StyledText>
+      </StyledPressable>
     </animated.View>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    maxWidth: 200,
-    textAlign: "center",
-    borderRadius: 10,
-    paddingTop: 14,
-    paddingBottom: 14,
-    paddingLeft: 30,
-    paddingRight: 30,
-    fontSize: 15,
-    backgroundColor: "#2f80ed",
-  },
-  text: {
-    color: "white",
-  },
-});
