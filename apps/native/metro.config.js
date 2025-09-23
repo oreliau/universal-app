@@ -1,21 +1,40 @@
-// Learn more https://docs.expo.io/guides/customizing-metro
+"use strict";
+
 const { getDefaultConfig } = require("expo/metro-config");
 const path = require("path");
 
-// Find the workspace root, this can be replaced with `find-yarn-workspace-root`
-const workspaceRoot = path.resolve(__dirname, "../..");
-const projectRoot = __dirname;
+/** @typedef {import("expo/metro-config").MetroConfig} MetroConfig */
 
-const config = getDefaultConfig(projectRoot);
+/** @type {(_: MetroConfig, _: MetroConfig) => MetroConfig} */
+function defineConfig(base, config) {
+  const { mergeConfig } = require("metro-config");
+  return mergeConfig(base, config);
+}
 
-// 1. Watch all files within the monorepo
-config.watchFolders = [workspaceRoot];
-// 2. Let Metro know where to resolve packages, and in what order
-config.resolver.nodeModulesPaths = [
-  path.resolve(projectRoot, "node_modules"),
-  path.resolve(workspaceRoot, "node_modules"),
-];
-// 3. Force Metro to resolve (sub)dependencies only from the `nodeModulesPaths`
-config.resolver.disableHierarchicalLookup = true;
+const projectRootDir = path.join(__dirname, "..", "..");
 
-module.exports = config;
+/** @type {{ [_: string]: string }} */
+const extraNodeModules = {};
+
+module.exports = defineConfig(getDefaultConfig(__dirname), {
+  projectRoot: projectRootDir,
+  resolver: {
+    unstable_enableSymlinks: true,
+    extraNodeModules: new Proxy(extraNodeModules, {
+      get(target, name, receiver) {
+        // const fs = require("fs");
+        // const tmpDir = path.join(__dirname, "tmp");
+        // if (!(fs.existsSync(tmpDir) && fs.statSync(tmpDir).isDirectory())) {
+        //     fs.mkdirSync(tmpDir, { recursive: true });
+        // }
+        // fs.appendFileSync(path.join(tmpDir, "resolution-log.txt"), name + "\n", "utf8");
+        return target[name];
+      },
+    }),
+  },
+  watchFolders: [
+    path.join(projectRootDir, "node_modules", ".pnpm"),
+    path.join(projectRootDir, "packages"),
+    // ---
+  ],
+});

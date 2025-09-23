@@ -5,6 +5,7 @@ import {
   Text,
   Pressable,
 } from "react-native";
+import { useSpring, animated } from "@react-spring/native";
 
 export interface ButtonProps {
   text: string;
@@ -12,10 +13,24 @@ export interface ButtonProps {
 }
 
 export function Button({ text, onClick }: ButtonProps) {
+  const [pressed, setPressed] = React.useState(false);
+
+  const springProps = useSpring({
+    scale: pressed ? 0.95 : 1,
+    config: { tension: 300, friction: 10 },
+  });
+
   return (
-    <Pressable style={styles.button} onPress={onClick}>
-      <Text style={styles.text}>{text}</Text>
-    </Pressable>
+    <animated.View style={{ transform: [{ scale: springProps.scale }] }}>
+      <Pressable
+        style={styles.button}
+        onPress={onClick}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+      >
+        <Text style={styles.text}>{text}</Text>
+      </Pressable>
+    </animated.View>
   );
 }
 
