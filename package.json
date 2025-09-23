@@ -15,5 +15,8 @@
     "node": ">=18"
   },
   "name": "with-react-native-web",
-  "packageManager": "pnpm@10.15.0"
+  "packageManager": "pnpm@10.15.0",
+  "resolutions": {
+    "styled-components": "^5"
+  }
 }

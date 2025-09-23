@@ -1,17 +1,12 @@
+"use client";
 import * as React from "react";
-import {
-  GestureResponderEvent,
-  Text,
-  Pressable,
-  Platform,
-  Dimensions,
-} from "react-native";
+import { Platform, Dimensions } from "react-native";
 import styled from "styled-components/native";
 import { useSpring, animated } from "@react-spring/native";
 
 export interface ButtonProps {
   text: string;
-  onClick?: (event: GestureResponderEvent) => void;
+  onClick?: (event: unknown) => void;
 }
 
 interface StyledPressableProps {
@@ -20,21 +15,9 @@ interface StyledPressableProps {
   screenWidth: number;
 }
 
-// Hook to get screen width and listen for changes
+// Hook to get screen width (no state for performance)
 const useScreenWidth = () => {
-  const [screenWidth, setScreenWidth] = React.useState(
-    Dimensions.get("window").width
-  );
-
-  React.useEffect(() => {
-    const subscription = Dimensions.addEventListener("change", ({ window }) => {
-      setScreenWidth(window.width);
-    });
-
-    return () => subscription?.remove();
-  }, []);
-
-  return screenWidth;
+  return Dimensions.get("window").width;
 };
 
 const StyledPressable = styled.Pressable<StyledPressableProps>`
@@ -55,51 +38,72 @@ const StyledPressable = styled.Pressable<StyledPressableProps>`
     if (screenWidth <= 768) return "14px";
     return "15px";
   }};
-  background-color: ${({ isHovered, isFocused }) => {
-    if (isFocused) return "#af1dd8ff";
-    if (isHovered) return "#25eb49ff";
-    return "#edb42fff";
-  }};
-  outline: ${({ isFocused }) => (isFocused ? "2px solid #f64b3bff" : "none")};
-  outline-offset: ${({ isFocused }) => (isFocused ? "2px" : "0")};
+  outline-style: solid;
+  outline-width: 2px;
 `;
 
 const StyledText = styled.Text`
-  color: white;
+  color: black;
 `;
 
-export function Button({ text, onClick }: ButtonProps) {
-  const [pressed, setPressed] = React.useState(false);
-  const [hovered, setHovered] = React.useState(false);
-  const [focused, setFocused] = React.useState(false);
-  const screenWidth = useScreenWidth();
+const AnimatedStyledPressable = animated(StyledPressable);
 
-  const springProps = useSpring({
-    scale: pressed ? 0.95 : 1,
+export function Button({ text, onClick }: ButtonProps) {
+  const screenWidth = useScreenWidth();
+  console.log({ screenWidth });
+  const [springProps, api] = useSpring(() => ({
+    scale: 1,
+    outlineColor: "#f64b3b00",
+    backgroundColor: "#edb42fff",
     config: { tension: 300, friction: 10 },
-  });
+  }));
+
+  const handlePressIn = React.useCallback(() => {
+    api.start({ scale: 0.95 });
+  }, [api]);
+
+  const handlePressOut = React.useCallback(() => {
+    api.start({ scale: 1 });
+  }, [api]);
+
+  const handleMouseOver = React.useCallback(() => {
+    api.start({ backgroundColor: "#25eb49ff" });
+  }, [api]);
+
+  const handleMouseOut = React.useCallback(() => {
+    api.start({ backgroundColor: "#edb42fff" });
+  }, [api]);
+
+  const handleFocus = React.useCallback(() => {
+    api.start({ backgroundColor: "#af1dd8ff", outlineColor: "#f64b3bff" });
+  }, [api]);
+
+  const handleBlur = React.useCallback(() => {
+    api.start({ backgroundColor: "#edb42fff", outlineColor: "#f64b3b00" });
+  }, [api]);
 
   return (
-    <animated.View style={{ transform: [{ scale: springProps.scale }] }}>
-      <StyledPressable
-        screenWidth={screenWidth}
-        isHovered={hovered}
-        isFocused={focused}
-        onPress={onClick}
-        onPressIn={() => setPressed(true)}
-        onPressOut={() => setPressed(false)}
-        {...(Platform.OS === "web"
-          ? {
-              onMouseOver: () => setHovered(true),
-              onMouseOut: () => setHovered(false),
-              onFocus: () => setFocused(true),
-              onBlur: () => setFocused(false),
-              tabIndex: 0,
-            }
-          : {})}
-      >
-        <StyledText>{text}</StyledText>
-      </StyledPressable>
-    </animated.View>
+    <AnimatedStyledPressable
+      screenWidth={screenWidth}
+      onPress={onClick}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      style={{
+        transform: [{ scale: springProps.scale }],
+        backgroundColor: springProps.backgroundColor,
+        outlineColor: springProps.outlineColor,
+      }}
+      {...(Platform.OS === "web"
+        ? {
+            onMouseOver: handleMouseOver,
+            onMouseOut: handleMouseOut,
+            onFocus: handleFocus,
+            onBlur: handleBlur,
+            tabIndex: 0,
+          }
+        : {})}
+    >
+      <StyledText>{text}</StyledText>
+    </AnimatedStyledPressable>
   );
 }
