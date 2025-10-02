@@ -1,32 +1,109 @@
-# Turborepo react-native starter
+# Universal App with React Native Web
 
-This is a community-maintained example. If you experience a problem, please submit a pull request with a fix. GitHub Issues will be closed.
+A monorepo demonstrating code sharing between web and mobile platforms using React Native Web, Next.js, and Expo.
 
-## Using this example
+## 🚀 Features
 
-Run the following command:
+- **Universal Components**: Shared UI components that work across web and native platforms
+- **Performance Optimized**: Button component with spring animations using React Spring
+- **SSR Compatible**: Server-side rendering support for Next.js
+- **TypeScript**: Full TypeScript support across all packages
+- **Modern Tooling**: Turborepo, PNPM workspaces, and hot reloading
 
-```sh
-npx create-turbo@latest -e with-react-native-web
+## 📦 Project Structure
+
+```
+├── apps/
+│   ├── web/           # Next.js web application
+│   └── native/        # Expo React Native application
+├── packages/
+│   ├── ui/            # Shared UI components
+│   └── typescript-config/ # Shared TypeScript configurations
 ```
 
-## What's inside?
+## 🛠 Getting Started
 
-This Turborepo includes the following packages/apps:
+### Prerequisites
 
-### Apps and Packages
+- Node.js 18+
+- PNPM (recommended package manager)
 
-- `native`: a [react-native](https://reactnative.dev/) app built with [expo](https://docs.expo.dev/)
-- `web`: a [Next.js](https://nextjs.org/) app built with [react-native-web](https://necolas.github.io/react-native-web/)
-- `@repo/ui`: a stub [react-native](https://reactnative.dev/) component library shared by both `web` and `native` applications
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+### Installation
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+```bash
+# Install dependencies
+pnpm install
 
-### Utilities
+# Start development servers for all apps
+pnpm dev
 
-This Turborepo has some additional tools already setup for you:
+# Or run specific apps
+pnpm --filter web dev      # Web app only
+pnpm --filter native dev   # Native app only
+```
 
-- [Expo](https://docs.expo.dev/) for native development
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [Prettier](https://prettier.io) for code formatting
+### Development URLs
+
+- **Web App**: [http://localhost:3000](http://localhost:3000)
+- **Native App**: Use Expo CLI or scan QR code with Expo Go
+
+## 🏗 Architecture
+
+### Shared UI Package
+
+The `packages/ui` contains reusable components optimized for both platforms:
+
+- **Button Component**: Features spring animations and responsive design
+- **Performance Optimized**: No unnecessary state updates or re-renders
+- **Cross-Platform**: Works seamlessly on web and mobile
+
+### Key Technologies
+
+- **React Native Web**: Enables React Native components to run on the web
+- **React Spring**: Smooth animations across platforms
+- **Styled Components**: CSS-in-JS styling solution
+- **Turborepo**: Efficient monorepo management
+- **TypeScript**: Type safety across all packages
+
+## 📱 Platform Support
+
+- **Web**: Modern browsers with Next.js
+- **iOS**: Native iOS app via Expo
+- **Android**: Native Android app via Expo
+
+## 🎯 Performance Features
+
+- **No useState for animations**: Uses React Spring API directly
+- **Memoized callbacks**: Prevents unnecessary re-renders
+- **SSR compatible**: Proper server-side rendering support
+- **Responsive design**: Adapts to different screen sizes
+
+## 🔧 Scripts
+
+```bash
+pnpm dev          # Start all development servers
+pnpm build        # Build all packages
+pnpm type:check   # Type check all packages
+pnpm clean        # Clean all build artifacts
+pnpm format       # Format code with Prettier
+```
+
+## 📖 Learn More
+
+- [React Native Web](https://necolas.github.io/react-native-web/)
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Expo Documentation](https://docs.expo.dev/)
+- [React Spring](https://react-spring.dev/)
+- [Turborepo](https://turbo.build/)
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run type checks and formatting
+5. Submit a pull request
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).
